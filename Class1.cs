@@ -1,13 +1,13 @@
 ﻿using BepInEx;
 using UnityEngine;
-using UnityEngine.UI;
+using TMPro;
 
 namespace Clock
 {
     [BepInPlugin("fr.exemple.clock", "Clock", "1.0.0")]
     public class Plugin : BaseUnityPlugin
     {
-        private Text _clockText;
+        private TMP_Text _clockText;
 
         private void Awake()
         {
@@ -23,23 +23,34 @@ namespace Clock
                 CreateClockText();
 
             if (_clockText != null)
-                _clockText.text = GameClock.Format(EnvMan.instance.GetDayFraction());
+                _clockText.text = GameClock.FormatWorldTime(EnvMan.instance.GetDayFraction());
         }
 
         private void CreateClockText()
         {
-            Transform minimapRoot = Minimap.instance.m_smallRoot.transform;
-            _clockText = minimapRoot.Find("ClockText")?.GetComponent<Text>();
+            GameObject minimapRoot = Minimap.instance.m_smallRoot;
+            if (minimapRoot == null)
+                return;
+
+            Transform minimapTransform = minimapRoot.transform;
+            _clockText = minimapTransform.Find("ClockText")?.GetComponent<TMP_Text>();
             if (_clockText != null)
                 return;
 
-            Text template = minimapRoot.GetComponentInChildren<Text>(true);
-            if (template == null)
-                return;
+            TMP_Text template = minimapRoot.GetComponentInChildren<TMP_Text>(true);
+            GameObject clockObject = new GameObject("ClockText", typeof(RectTransform));
+            clockObject.transform.SetParent(minimapTransform, false);
+            _clockText = clockObject.AddComponent<TextMeshProUGUI>();
 
-            _clockText = Instantiate(template, minimapRoot);
-            _clockText.name = "ClockText";
-            _clockText.alignment = TextAnchor.MiddleCenter;
+            if (template != null)
+            {
+                _clockText.font = template.font;
+                _clockText.fontSharedMaterial = template.fontSharedMaterial;
+                _clockText.fontSize = template.fontSize;
+                _clockText.color = template.color;
+            }
+
+            _clockText.alignment = TextAlignmentOptions.Center;
 
             RectTransform rect = _clockText.rectTransform;
             rect.anchorMin = new Vector2(0.5f, 0f);

@@ -37,6 +37,11 @@
       <HintPath>$(VALHEIM_DIR)/valheim_Data/Managed/UnityEngine.UI.dll</HintPath>
       <Private>false</Private>
     </Reference>
+
+    <Reference Include="Unity.TextMeshPro">
+      <HintPath>$(VALHEIM_DIR)/valheim_Data/Managed/Unity.TextMeshPro.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
   </ItemGroup>
 
 </Project>
