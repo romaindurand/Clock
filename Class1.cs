@@ -11,11 +11,10 @@ namespace Clock
         private TMP_Text _clockText;
         private Image _clockIcon;
         private GameObject _overlayCanvas;
-        private bool? _clockNoMap;
+        private bool _clockNoMap;
         private bool? _iconNight;
         private Sprite _sunSprite;
         private Sprite _moonSprite;
-        private bool _loggedMapState;
 
         private void Awake()
         {
@@ -28,13 +27,6 @@ namespace Clock
                 return;
 
             bool noMap = Game.m_noMap;
-            if (!_loggedMapState && Minimap.instance != null)
-            {
-                GameObject root = Minimap.instance.m_smallRoot;
-                Logger.LogInfo($"Clock diagnostics: noMap={noMap}, mode={(int)Minimap.instance.m_mode}, rootActive={root != null && root.activeInHierarchy}.");
-                _loggedMapState = true;
-            }
-
             if (_clockText != null && _clockNoMap != noMap)
                 ClearClockText();
 
@@ -59,7 +51,6 @@ namespace Clock
             _clockText = null;
             _clockIcon = null;
             _overlayCanvas = null;
-            _clockNoMap = null;
             _iconNight = null;
         }
 
@@ -136,7 +127,6 @@ namespace Clock
             iconRect.sizeDelta = new Vector2(22f, 22f);
 
             _clockNoMap = noMap;
-            Logger.LogInfo(belowMinimap ? "Clock UI created below minimap." : "Clock UI created on overlay canvas (NoMap world).");
         }
 
         private void UpdateIcon(bool night)
