@@ -28,6 +28,11 @@
       <Private>false</Private>
     </Reference>
 
+    <Reference Include="UnityEngine.UIModule">
+      <HintPath>$(VALHEIM_DIR)/valheim_Data/Managed/UnityEngine.UIModule.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+
     <Reference Include="assembly_valheim">
       <HintPath>$(VALHEIM_DIR)/valheim_Data/Managed/assembly_valheim.dll</HintPath>
       <Private>false</Private>
