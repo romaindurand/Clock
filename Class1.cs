@@ -5,9 +5,11 @@ using TMPro;
 
 namespace Clock
 {
-    [BepInPlugin("fr.exemple.clock", "Clock", "1.0.11")]
+    [BepInPlugin("fr.romaindurand.clock", "Clock", Version)]
     public class Plugin : BaseUnityPlugin
     {
+        private const string Version = "1.0.11";
+
         private TMP_Text _clockText;
         private Image _clockIcon;
         private Sprite _sunSprite;

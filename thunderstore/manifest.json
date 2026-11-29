@@ -1,0 +1,7 @@
+{
+  "name": "Clock",
+  "version_number": "1.0.11",
+  "website_url": "https://github.com/romaindurand/Clock",
+  "description": "Shows the current Valheim world time and a day or night icon at the top of the HUD, including in no-map worlds.",
+  "dependencies": ["denikson-BepInExPack_Valheim-5.4.2360"]
+}
