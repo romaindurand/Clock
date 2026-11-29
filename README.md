@@ -1,10 +1,10 @@
 # Clock
 
-Clock shows Valheim's world time at the top of the HUD, with a sun during the day and a moon at night. The timer starts at `00:00` at dawn and reaches `21:00` at dusk. The clock also appears in no-map worlds.
+Clock shows Valheim's world time at the top of the HUD, with a sun during the day and a moon at night. The timer starts at `00:00` at dawn and reaches `21:00` at dusk.
 
 ## Screenshots
 
-**Daytime.** The clock shows a sun at 19:15 in a no-map world.
+**Daytime.** The clock shows a sun at 19:15.
 
 ![Valheim HUD with the sun icon and 19:15 at the top center](https://raw.githubusercontent.com/romaindurand/Clock/main/docs/screenshots/clock-day.png)
 
