@@ -50,9 +50,17 @@ with icon.open("rb") as image:
     if image.read(len(png_header)) != png_header:
         sys.exit("icon.png must be a 256 x 256 PNG.")
 
-readme = Path("README.md")
-if not readme.read_text(encoding="utf-8").strip():
+readme = Path("README.md").read_text(encoding="utf-8")
+if not readme.strip():
     sys.exit("README.md must contain text.")
+
+raw_repository = "https://raw.githubusercontent.com/romaindurand/Clock/main/"
+screenshot_link = rf"!\[[^\]]*\]\({re.escape(raw_repository)}(docs/screenshots/[\w.-]+\.png)\)"
+screenshots = sorted(set(re.findall(screenshot_link, readme)))
+for screenshot in screenshots:
+    if not Path(screenshot).is_file():
+        sys.exit(f"README screenshot is missing: {screenshot}")
+
 with dll.open("rb") as assembly:
     if assembly.read(2) != b"MZ":
         sys.exit(f"{dll} is not a Windows assembly.")
@@ -64,9 +72,11 @@ with TemporaryDirectory(dir=dist) as temporary:
     package = Path(temporary) / output.name
     with ZipFile(package, "w", ZIP_DEFLATED) as archive:
         archive.write(manifest_file, "manifest.json")
-        archive.write(readme, "README.md")
+        archive.writestr("README.md", readme)
         archive.write(icon, "icon.png")
         archive.write(dll, f"plugins/{dll.name}")
+        for screenshot in screenshots:
+            archive.write(screenshot)
     with ZipFile(package) as archive:
         broken_file = archive.testzip()
         if broken_file:
