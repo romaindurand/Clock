@@ -5,5 +5,6 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="../GameClock.cs" Link="GameClock.cs" />
+    <Compile Include="../ClockLayout.cs" Link="ClockLayout.cs" />
   </ItemGroup>
 </Project>

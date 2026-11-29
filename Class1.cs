@@ -5,7 +5,7 @@ using TMPro;
 
 namespace Clock
 {
-    [BepInPlugin("fr.exemple.clock", "Clock", "1.0.7")]
+    [BepInPlugin("fr.exemple.clock", "Clock", "1.0.8")]
     public class Plugin : BaseUnityPlugin
     {
         private TMP_Text _clockText;
@@ -18,7 +18,7 @@ namespace Clock
 
         private void Awake()
         {
-            Logger.LogInfo("Clock 1.0.7 est chargé.");
+            Logger.LogInfo("Clock 1.0.8 est chargé.");
         }
 
         private void Update()
@@ -123,7 +123,7 @@ namespace Clock
             iconRect.anchorMin = rect.anchorMin;
             iconRect.anchorMax = rect.anchorMax;
             iconRect.pivot = new Vector2(0.5f, 0.5f);
-            iconRect.anchoredPosition = rect.anchoredPosition + new Vector2(-45f, -21f);
+            iconRect.anchoredPosition = rect.anchoredPosition + new Vector2(-45f, ClockLayout.GetIconYOffset(rect.sizeDelta.y));
             iconRect.sizeDelta = new Vector2(22f, 22f);
 
             _clockNoMap = noMap;
