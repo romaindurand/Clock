@@ -19,17 +19,9 @@ namespace Clock.Tests
             AssertTrue(GameClock.IsNight(1261f / 1800f), "first nighttime minute");
             AssertFalse(GameClock.IsWorldNight(0.75f), "world dusk");
             AssertTrue(GameClock.IsWorldNight(0.751f), "world night");
-            AssertEqual(-21f, ClockLayout.GetIconYOffset(36f), "NoMap icon alignment");
-            AssertEqual(-15f, ClockLayout.GetIconYOffset(24f), "minimap icon alignment");
         }
 
         private static void AssertEqual(string expected, string actual, string name)
-        {
-            if (actual != expected)
-                throw new InvalidOperationException($"{name}: expected '{expected}', got '{actual}'.");
-        }
-
-        private static void AssertEqual(float expected, float actual, string name)
         {
             if (actual != expected)
                 throw new InvalidOperationException($"{name}: expected '{expected}', got '{actual}'.");

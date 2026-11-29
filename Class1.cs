@@ -5,20 +5,17 @@ using TMPro;
 
 namespace Clock
 {
-    [BepInPlugin("fr.exemple.clock", "Clock", "1.0.8")]
+    [BepInPlugin("fr.exemple.clock", "Clock", "1.0.11")]
     public class Plugin : BaseUnityPlugin
     {
         private TMP_Text _clockText;
         private Image _clockIcon;
-        private GameObject _overlayCanvas;
-        private bool _clockNoMap;
-        private bool? _iconNight;
         private Sprite _sunSprite;
         private Sprite _moonSprite;
 
         private void Awake()
         {
-            Logger.LogInfo("Clock 1.0.8 est chargé.");
+            Logger.LogInfo($"Clock {Info.Metadata.Version} est chargé.");
         }
 
         private void Update()
@@ -26,122 +23,79 @@ namespace Clock
             if (EnvMan.instance == null)
                 return;
 
-            bool noMap = Game.m_noMap;
-            if (_clockText != null && _clockNoMap != noMap)
-                ClearClockText();
+            if (_clockText == null)
+                CreateClockText();
 
             if (_clockText == null)
-                CreateClockText(noMap);
-
-            if (_clockText != null)
-            {
-                float dayFraction = EnvMan.instance.GetDayFraction();
-                _clockText.text = GameClock.FormatWorldTime(dayFraction);
-                UpdateIcon(GameClock.IsWorldNight(dayFraction));
-            }
-        }
-
-        private void ClearClockText()
-        {
-            if (_overlayCanvas != null)
-                Destroy(_overlayCanvas);
-            else if (_clockText != null)
-                Destroy(_clockText.gameObject);
-
-            _clockText = null;
-            _clockIcon = null;
-            _overlayCanvas = null;
-            _iconNight = null;
-        }
-
-        private void CreateClockText(bool noMap)
-        {
-            TextMeshProUGUI template = null;
-            foreach (TextMeshProUGUI text in Resources.FindObjectsOfTypeAll<TextMeshProUGUI>())
-            {
-                if (text.font != null)
-                {
-                    template = text;
-                    break;
-                }
-            }
-
-            if (template == null)
                 return;
 
-            bool belowMinimap = !noMap && Minimap.instance != null &&
-                                Minimap.instance.m_smallRoot != null &&
-                                Minimap.instance.m_smallRoot.activeInHierarchy;
-            Transform clockParent;
-            if (belowMinimap)
-            {
-                clockParent = Minimap.instance.m_smallRoot.transform;
-                _clockText = clockParent.Find("ClockText")?.GetComponent<TMP_Text>();
-                if (_clockText != null)
-                    return;
+            float dayFraction = EnvMan.instance.GetDayFraction();
+            _clockText.text = GameClock.FormatWorldTime(dayFraction);
+            UpdateIcon(GameClock.IsWorldNight(dayFraction));
+        }
 
-                TextMeshProUGUI minimapTemplate = Minimap.instance.m_smallRoot.GetComponentInChildren<TextMeshProUGUI>(true);
-                if (minimapTemplate != null)
-                    template = minimapTemplate;
-            }
-            else
-            {
-                GameObject canvasObject = new GameObject("ClockCanvas", typeof(Canvas), typeof(CanvasScaler));
-                Canvas canvas = canvasObject.GetComponent<Canvas>();
-                canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-                canvas.sortingOrder = 100;
+        private void CreateClockText()
+        {
+            Hud hud = Hud.instance;
+            if (hud == null || hud.m_statusEffectTemplate == null)
+                return;
 
-                CanvasScaler scaler = canvasObject.GetComponent<CanvasScaler>();
-                scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-                scaler.referenceResolution = new Vector2(1920f, 1080f);
+            TMP_Text template = hud.m_statusEffectTemplate.GetComponentInChildren<TMP_Text>(true);
+            if (template == null || template.font == null)
+                return;
 
-                clockParent = canvas.transform;
-                _overlayCanvas = canvasObject;
-            }
+            GameObject canvasObject = new GameObject("ClockCanvas", typeof(Canvas), typeof(CanvasScaler));
+            Canvas canvas = canvasObject.GetComponent<Canvas>();
+            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            canvas.sortingOrder = 100;
+
+            CanvasScaler scaler = canvasObject.GetComponent<CanvasScaler>();
+            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            scaler.referenceResolution = new Vector2(1920f, 1080f);
 
             GameObject clockObject = new GameObject("ClockText", typeof(RectTransform));
-            clockObject.transform.SetParent(clockParent, false);
+            clockObject.transform.SetParent(canvas.transform, false);
             _clockText = clockObject.AddComponent<TextMeshProUGUI>();
             _clockText.font = template.font;
             _clockText.fontSharedMaterial = template.fontSharedMaterial;
             _clockText.color = template.color;
+            _clockText.fontStyle = template.fontStyle;
+            _clockText.fontWeight = template.fontWeight;
             _clockText.fontSize = 28f;
             _clockText.alignment = TextAlignmentOptions.Center;
 
             RectTransform rect = _clockText.rectTransform;
-            rect.anchorMin = belowMinimap ? new Vector2(0.5f, 0f) : new Vector2(0.5f, 1f);
+            rect.anchorMin = new Vector2(0.5f, 1f);
             rect.anchorMax = rect.anchorMin;
             rect.pivot = new Vector2(0.5f, 1f);
-            rect.anchoredPosition = belowMinimap ? new Vector2(0f, -8f) : new Vector2(0f, -32f);
-            rect.sizeDelta = belowMinimap ? new Vector2(180f, 24f) : new Vector2(240f, 36f);
+            rect.anchoredPosition = new Vector2(0f, -32f);
+            rect.sizeDelta = new Vector2(240f, 36f);
 
             GameObject iconObject = new GameObject("ClockIcon", typeof(RectTransform));
-            iconObject.transform.SetParent(clockParent, false);
+            iconObject.transform.SetParent(rect, false);
             _clockIcon = iconObject.AddComponent<Image>();
 
             RectTransform iconRect = _clockIcon.rectTransform;
-            iconRect.anchorMin = rect.anchorMin;
-            iconRect.anchorMax = rect.anchorMax;
+            iconRect.anchorMin = new Vector2(0.5f, 0.5f);
+            iconRect.anchorMax = iconRect.anchorMin;
             iconRect.pivot = new Vector2(0.5f, 0.5f);
-            iconRect.anchoredPosition = rect.anchoredPosition + new Vector2(-45f, ClockLayout.GetIconYOffset(rect.sizeDelta.y));
+            iconRect.anchoredPosition = new Vector2(-50f, -1f);
             iconRect.sizeDelta = new Vector2(22f, 22f);
-
-            _clockNoMap = noMap;
         }
 
         private void UpdateIcon(bool night)
         {
-            if (_clockIcon == null || _iconNight == night)
-                return;
-
             if (_sunSprite == null)
                 _sunSprite = CreateIconSprite(false);
             if (_moonSprite == null)
                 _moonSprite = CreateIconSprite(true);
 
-            _clockIcon.sprite = night ? _moonSprite : _sunSprite;
+            Sprite sprite = night ? _moonSprite : _sunSprite;
+            if (_clockIcon.sprite == sprite)
+                return;
+
+            _clockIcon.sprite = sprite;
             _clockIcon.color = night ? new Color(0.75f, 0.85f, 1f) : new Color(1f, 0.85f, 0.25f);
-            _iconNight = night;
         }
 
         private static Sprite CreateIconSprite(bool moon)
