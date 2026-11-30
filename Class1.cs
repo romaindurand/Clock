@@ -8,7 +8,7 @@ namespace Clock
     [BepInPlugin("fr.romaindurand.clock", "Clock", Version)]
     public class Plugin : BaseUnityPlugin
     {
-        private const string Version = "1.0.13";
+        private const string Version = "1.0.14";
 
         private TMP_Text _clockText;
         private Image _clockIcon;
